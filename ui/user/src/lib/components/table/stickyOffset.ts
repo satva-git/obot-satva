@@ -25,7 +25,8 @@ export function calculateStickyTop(wrapper: HTMLElement): number {
 	// A sticky element beside the table (e.g. a folder sidebar) is not above it, so it must not push the header down.
 	const besideTable = (el: Element) => {
 		const rect = el.getBoundingClientRect();
-		return rect.right <= wrapperRect.left || rect.left >= wrapperRect.right;
+		// 1px slack: at fractional zoom (e.g. 125%) touching edges differ by a sub-pixel rounding error.
+		return rect.right <= wrapperRect.left + 1 || rect.left >= wrapperRect.right - 1;
 	};
 
 	while (current && current !== scrollContainer) {

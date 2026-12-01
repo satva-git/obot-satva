@@ -318,15 +318,13 @@
 			return naturalWidths;
 		}
 
-		const excessWidth = totalNaturalWidth - availableWidth;
-		const reducibleWidth = totalNaturalWidth - totalMinWidth;
-		const scaleFactor = Math.max(0, (reducibleWidth - excessWidth) / reducibleWidth);
+		// Shrink only the part of each column above its minimum, so the columns fill the space exactly.
+		const reducible = naturalWidths.map((width, index) => Math.max(0, width - minWidths[index]));
+		const reducibleWidth = reducible.reduce((sum, width) => sum + width, 0);
+		const scaleFactor =
+			reducibleWidth > 0 ? Math.max(0, (availableWidth - totalMinWidth) / reducibleWidth) : 0;
 
-		// scaling
-		return naturalWidths.map((width, index) => {
-			const scaledWidth = width * scaleFactor;
-			return Math.max(scaledWidth, minWidths[index]);
-		});
+		return minWidths.map((min, index) => min + reducible[index] * scaleFactor);
 	}
 
 	// If there is no data, measure using the header cells instead of the first row's cells

@@ -361,7 +361,14 @@
 						classes={{
 							root: 'rounded-none rounded-b-md shadow-none'
 						}}
-						columnMaxWidths={{ created: 240, department: 160, group: 200 }}
+						columnMaxWidths={{
+							displayName: 240,
+							department: 120,
+							group: 120,
+							description: 400,
+							created: 120
+						}}
+						noAutoHideFields={['description']}
 						sortable={['displayName', 'department', 'group', 'created']}
 						filterable={['department', 'group']}
 						filters={urlFilters}
@@ -384,8 +391,8 @@
 					>
 						{#snippet onRenderColumn(property, d)}
 							{#if property === 'displayName'}
-								<span class="flex items-center gap-2">
-									{d.displayName}
+								<span class="flex min-w-0 items-center gap-2" title={d.displayName}>
+									<span class="truncate">{d.displayName}</span>
 									{#if d.validationError}
 										<div use:tooltip={{ text: d.validationError }}>
 											<TriangleAlert class="size-3 text-warning" />
