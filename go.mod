@@ -5,6 +5,8 @@ go 1.26.5
 replace (
 	github.com/obot-platform/obot/apiclient => ./apiclient
 	github.com/obot-platform/obot/logger => ./logger
+	// Upstream repo was removed and the Go proxy cannot serve it; exact v0.0.3 tree (h1:oDaNI7vV…) kept here.
+	github.com/obot-platform/mcp-oauth-proxy => ./third_party/mcp-oauth-proxy
 	github.com/rancher/remotedialer => github.com/thedadams/remotedialer v0.0.0-20260723172339-49a97825a059
 )
 
