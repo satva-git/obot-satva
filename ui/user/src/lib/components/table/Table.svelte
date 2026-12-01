@@ -321,7 +321,8 @@
 		// Shrink only the part of each column above its minimum, so the columns fill the space exactly.
 		const reducible = naturalWidths.map((width, index) => Math.max(0, width - minWidths[index]));
 		const reducibleWidth = reducible.reduce((sum, width) => sum + width, 0);
-		const scaleFactor = Math.max(0, (availableWidth - totalMinWidth) / reducibleWidth);
+		const scaleFactor =
+			reducibleWidth > 0 ? Math.max(0, (availableWidth - totalMinWidth) / reducibleWidth) : 0;
 
 		return minWidths.map((min, index) => min + reducible[index] * scaleFactor);
 	}
