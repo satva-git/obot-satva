@@ -28,7 +28,12 @@ ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin
 WORKDIR /home/postgres
 
-RUN apk add --no-cache postgresql-17 postgresql-17-oci-entrypoint postgresql-17-client postgresql-17-contrib gosu ecpg-17 glibc-locale-en glibc-locale-posix posix-libc-utils
+# Wolfi dropped postgresql-17-oci-entrypoint (only 18 has one now). Moving to 18 would orphan
+# the existing PG17 data in /data, so ship the official PG17 scripts with Wolfi's path edits.
+ENV PG_MAJOR=17
+RUN apk add --no-cache postgresql-17 postgresql-17-client postgresql-17-contrib gosu ecpg-17 glibc-locale-en glibc-locale-posix posix-libc-utils
+COPY --chmod=0755 tools/postgres/docker-entrypoint.sh tools/postgres/docker-ensure-initdb.sh /usr/libexec/postgresql17/
+RUN ln -sf /usr/libexec/postgresql17/docker-entrypoint.sh /usr/bin/docker-entrypoint.sh &&   ln -sf /usr/libexec/postgresql17/docker-ensure-initdb.sh /usr/bin/docker-ensure-initdb.sh &&   mkdir -p /var/lib/postgres/initdb
 
 ENTRYPOINT [ "/usr/bin/docker-entrypoint.sh", "postgres" ]
 
