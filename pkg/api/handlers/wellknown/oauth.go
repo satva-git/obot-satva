@@ -7,7 +7,39 @@ import (
 
 	"github.com/obot-platform/obot/apiclient/types"
 	"github.com/obot-platform/obot/pkg/api"
+	v1 "github.com/obot-platform/obot/pkg/storage/apis/obot.obot.ai/v1"
+	"github.com/obot-platform/obot/pkg/system"
 )
+
+const gatewayResourceName = "Obot MCP Gateway"
+
+// resourceName is the MCP server's own display name, so clients such as Claude
+// suggest e.g. "Satva Gmail MCP" instead of the generic gateway name.
+func resourceName(req api.Context, mcpID string) string {
+	var name string
+	switch {
+	case system.IsMCPServerInstanceID(mcpID):
+		var instance v1.MCPServerInstance
+		var server v1.MCPServer
+		if req.Get(&instance, mcpID) == nil && req.Get(&server, instance.Spec.MCPServerName) == nil {
+			name = server.Spec.Manifest.Name
+		}
+	case system.IsMCPServerID(mcpID):
+		var server v1.MCPServer
+		if req.Get(&server, mcpID) == nil {
+			name = server.Spec.Manifest.Name
+		}
+	default:
+		var entry v1.MCPServerCatalogEntry
+		if req.Get(&entry, mcpID) == nil {
+			name = entry.Spec.Manifest.Name
+		}
+	}
+	if name == "" {
+		return gatewayResourceName
+	}
+	return name
+}
 
 // oauthAuthorization handles the /.well-known/oauth-authorization-server and /.well-known/oauth-authorization-server/{mcp_id} endpoints
 func (h *handler) oauthAuthorization(req api.Context) error {
@@ -37,7 +69,7 @@ func (h *handler) oauthProtectedResource(req api.Context) error {
 	mcpID := req.PathValue("mcp_id")
 	if mcpID != "" {
 		return req.Write(map[string]any{
-			"resource_name":            "Obot MCP Gateway",
+			"resource_name":            resourceName(req, mcpID),
 			"resource":                 fmt.Sprintf("%s/mcp-connect/%s", h.baseURL, mcpID),
 			"authorization_servers":    []string{h.baseURL + "/" + mcpID},
 			"bearer_methods_supported": []string{"header"},
@@ -46,7 +78,7 @@ func (h *handler) oauthProtectedResource(req api.Context) error {
 
 	// The client is hitting the "generic" metadata endpoint and is not supplying an MCP ID. Serve the generic metadata.
 	return req.Write(map[string]any{
-		"resource_name":            "Obot MCP Gateway",
+		"resource_name":            gatewayResourceName,
 		"resource":                 fmt.Sprintf("%s/mcp-connect", h.baseURL),
 		"authorization_servers":    []string{h.baseURL},
 		"bearer_methods_supported": []string{"header"},
